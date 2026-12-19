@@ -51,6 +51,14 @@ class LayoutTest(unittest.TestCase):
             next_g = glyphs[len(first_line)]
             self.assertNotEqual(first_line[-1].word, next_g.word)
 
+    def test_ellipsis_is_tight(self):
+        glyphs = parse_title("지날 때... 내가")
+        rects = layout(glyphs, BASE)
+        d = [i for i, g in enumerate(glyphs) if g.char == "."]
+        self.assertEqual(len(d), 3)
+        self.assertLess(rects[d[1]][0] - rects[d[0]][0], rects[0][2] * 0.25)
+        self.assertEqual(len({rects[i][1] for i in d}), 1)  # 점 높이는 같다
+
 
 class QuoteTest(unittest.TestCase):
     def test_quotes_wrap_two_lines(self):

@@ -12,6 +12,7 @@ SMALL, MEDIUM = 0.77, 0.95
 # 오해가 적은 조사만 자동으로 작게(이·가·도는 낱말 끝과 헷갈려 제외, 필요하면 (괄호)로 지정)
 PARTICLES = ("에서", "으로", "에게", "께서", "을", "를", "은", "는", "의", "에", "로", "와", "과")
 ADVANCE = 0.772      # 글자 폭 대비 다음 글자까지 거리(글자끼리 조금 겹침)
+DOT_ADVANCE, TO_DOT_ADVANCE = 0.2, 0.52  # 마침표끼리, 글자에서 마침표까지 거리(말줄임표가 벌어지지 않게)
 WORD_GAP = 0.43      # 기본 글자 폭 대비 낱말 사이 추가 간격
 JITTER = (0.0, -0.035, -0.005, 0.02)  # 낱말 안 순번별 높이 흔들림(기본 높이 대비)
 SINK = 0.7           # 작은 글자를 아래로 내리는 비율
@@ -52,14 +53,20 @@ def parse_title(text: str) -> list:
     for g in glyphs:
         n = pos.get(g.word, 0)
         pos[g.word] = n + 1
-        g.dy = (1 - g.scale) * SINK + JITTER[n % len(JITTER)]
+        g.dy = (1 - g.scale) * SINK + (0.0 if g.char == "." else JITTER[n % len(JITTER)])
     return glyphs
+
+
+def _advance(a, b) -> float:
+    if b.char == ".":
+        return DOT_ADVANCE if a.char == "." else TO_DOT_ADVANCE
+    return ADVANCE
 
 
 def _line_width(glyphs, base) -> float:
     if not glyphs:
         return 0
-    w = sum(base["w"] * g.scale * ADVANCE for g in glyphs[:-1]) + base["w"] * glyphs[-1].scale
+    w = sum(base["w"] * a.scale * _advance(a, b) for a, b in zip(glyphs, glyphs[1:])) + base["w"] * glyphs[-1].scale
     return w + base["w"] * WORD_GAP * sum(1 for a, b in zip(glyphs, glyphs[1:]) if a.word != b.word)
 
 
@@ -72,7 +79,7 @@ def _place(glyphs, base, factor, top_shift) -> list:
         top = base["top"] + top_shift + (base["h"] * factor - h) * SINK + base["h"] * factor * (g.dy - (1 - g.scale) * SINK)
         out.append((int(x), int(top), int(w), int(h), int(base["size"] * g.scale * factor)))
         if i + 1 < len(glyphs):
-            x += w * ADVANCE + (base["w"] * WORD_GAP * factor if glyphs[i + 1].word != g.word else 0)
+            x += w * _advance(g, glyphs[i + 1]) + (base["w"] * WORD_GAP * factor if glyphs[i + 1].word != g.word else 0)
     return out
 
 
