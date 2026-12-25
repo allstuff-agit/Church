@@ -113,7 +113,7 @@ description: >
 
 ```bash
 python -X utf8 도구/worship_ppt/assemble.py build --구조 2_템플릿/구조/구조-주일기본.txt --테마 2_템플릿/테마/테마-이름.pptx \
-  --내용 .claude/skills/worship-template/시험내용.json --출력 로컬전용/작업/템플릿/시험.pptx
+  --내용 .codex/skills/worship-template/시험내용.json --출력 로컬전용/작업/템플릿/시험.pptx
 python -X utf8 도구/worship_ppt/assemble.py render 로컬전용/작업/템플릿/시험.pptx --폴더 로컬전용/작업/템플릿/png
 ```
 `sheet.png`와 각 장 그림을 Read 도구로 보고 확인한다: 교독문 글자 넘침과 인도/회중/(다같이) 구분, 본문표지 제목 배치, 말씀구절 절 나눔, 찬송·준비찬양이 화면을 채우는지, 배경 위 글자 가독성. 대표 장 그림을 사용자에게 보낸다.
