@@ -5,12 +5,12 @@ description: >
   사용자가 PowerPoint로 디자인한 테마를 도구 규칙에 맞추거나, 배경 그림만 받아 기존 테마를 바탕으로 새 테마를 만들고,
   절기·특별 예배 순서를 구조 txt로 만들고, 세례식·성찬식처럼 평소 예배에 끼우는 섹션 템플릿도 예식서 사진으로 만든 뒤
   시험 조립과 그림으로 확인한다. "성탄절 테마 만들어줘", "새 테마", "이 배경으로 테마", "부활절 예배 순서", "구조 템플릿",
-  "세례식 템플릿", "성찬식 섹션", /worship-template 요청에 사용한다.
+  "세례식 템플릿", "성찬식 섹션", $worship-template 요청에 사용한다.
 ---
 
 # 예배 테마·구조 템플릿 만들기 (16:9)
 
-저장소 루트는 `C:/Oddments_Repository/교회`, 명령은 루트에서 Windows `python -X utf8`로 실행한다. 매주 PPT 만들기는 `worship-ppt` 스킬이 하고, 이 스킬은 거기에 쓸 템플릿만 만든다.
+Codex는 저장소 루트(`C:/Oddments_Repository/교회`)에서 `exec_command`로 PowerShell 명령을 실행한다. Python은 `python -X utf8`로 실행한다. 매주 PPT 만들기는 `worship-ppt` 스킬이 하고, 이 스킬은 거기에 쓸 템플릿만 만든다.
 
 | 항목 | 경로 |
 |---|---|
@@ -44,9 +44,9 @@ description: >
 ## A. 사용자가 디자인한 테마 맞추기 (보통)
 
 1. 파일을 받아 `2_템플릿/테마/테마-이름.pptx`로 복사한다(원본은 건드리지 않는다). 이름은 사용자에게 확인한다.
-2. 점검:
-   ```bash
-   python -X utf8 도구/worship_ppt/assemble.py check-theme 2_템플릿/테마/테마-이름.pptx [--구조 2_템플릿/구조/구조-이름.txt]
+2. 테마를 점검한다. 구조가 정해지지 않았으면 `--구조`와 그 뒤의 경로를 생략한다.
+   ```powershell
+   python -X utf8 도구/worship_ppt/assemble.py check-theme 2_템플릿/테마/테마-이름.pptx --구조 2_템플릿/구조/구조-이름.txt
    ```
    섹션별 장 수와 고칠 곳이 나온다. 종료 코드 1이면 고칠 곳이 있다.
 3. 고칠 곳은 python-pptx로 고친다. 섹션 이름은 `slides.set_sections`, 상자 이름은 `shape.name = "구절본문"`. **어느 상자가 무엇인지 애매하면 추측하지 말고** 그림으로 보여 주며 묻는다. 디자인(색·글꼴·위치)은 사용자 요청 없이 바꾸지 않는다.
@@ -101,7 +101,7 @@ description: >
    ```
    `묶음`의 역할 이름이 `집례자`면 보통 글씨(#333333), 그 밖의 응답은 굵은 남색으로 나온다. 글 안의 `\n`은 그 자리에서 줄을 바꾼다. 나머지 줄바꿈은 도구가 맑은 고딕 글자 폭을 재서 낱말 단위로 정한다: 낱말 중간과 `주 예수 그리스도` 사이에서 끊지 않고, 문장 끝을 줄 끝에 맞추며, 마지막 줄에 낱말 하나만 남기지 않는다. 본문 크기는 판에 들어가는 가장 큰 값(36~26pt, 26pt로도 넘치면 줄 간격 1.1)으로 고른다. 판 96% 흰색과 역할 이름 24pt는 2026-11-29 위원회 결과로, 제목 장 짜임(한글 제목만 가로 정가운데, 영문 부제 없음, 성찬식 표지와 다른 잔잔한 리듬)은 같은 날 사용자와 정했다. 제목 장 글자 위치는 세례식 사진(물방울 왕관 위 빈자리)에 맞춘 값이라, 다른 사진에서는 그림으로 보고 `section.py`의 `TITLE_TOP_CM`·`TITLE_EM_PT`를 확인한다.
 3. 만든다. 완성본은 `--출력`으로 바로 `2_템플릿/섹션/`에 저장한다(문구를 고치면 json을 고쳐 다시 만든다):
-   ```bash
+   ```powershell
    python -X utf8 도구/worship_ppt/assemble.py make-section 로컬전용/작업/템플릿/섹션-이름.json --출력 2_템플릿/섹션/섹션-이름.pptx
    python -X utf8 도구/worship_ppt/assemble.py render 2_템플릿/섹션/섹션-이름.pptx --폴더 로컬전용/작업/템플릿/sec
    ```
@@ -111,12 +111,11 @@ description: >
 
 ## 시험 조립
 
-```bash
-python -X utf8 도구/worship_ppt/assemble.py build --구조 2_템플릿/구조/구조-주일기본.txt --테마 2_템플릿/테마/테마-이름.pptx \
-  --내용 .codex/skills/worship-template/시험내용.json --출력 로컬전용/작업/템플릿/시험.pptx
+```powershell
+python -X utf8 도구/worship_ppt/assemble.py build --구조 2_템플릿/구조/구조-주일기본.txt --테마 2_템플릿/테마/테마-이름.pptx --내용 .codex/skills/worship-template/시험내용.json --출력 로컬전용/작업/템플릿/시험.pptx
 python -X utf8 도구/worship_ppt/assemble.py render 로컬전용/작업/템플릿/시험.pptx --폴더 로컬전용/작업/템플릿/png
 ```
-`sheet.png`와 각 장 그림을 Read 도구로 보고 확인한다: 교독문 글자 넘침과 인도/회중/(다같이) 구분, 본문표지 제목 배치, 말씀구절 절 나눔, 찬송·준비찬양이 화면을 채우는지, 배경 위 글자 가독성. 대표 장 그림을 사용자에게 보낸다.
+`sheet.png`와 각 장 그림을 `view_image`로 보고 확인한다: 교독문 글자 넘침과 인도/회중/(다같이) 구분, 본문표지 제목 배치, 말씀구절 절 나눔, 찬송·준비찬양이 화면을 채우는지, 배경 위 글자 가독성. 임시 폴더를 정리하기 전에 대표 장 그림을 실제 파일의 절대 경로로 대화에 표시한다(예: `![시험 조립 결과](C:/Oddments_Repository/교회/로컬전용/작업/템플릿/png/sheet.png)`).
 
 ## 마무리
 
